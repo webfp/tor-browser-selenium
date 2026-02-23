@@ -90,10 +90,9 @@ class TorBrowserDriver(FirefoxDriver):
                 log_path=tbb_logfile_path,
                 port=geckodriver_port
                 )
-        # options.binary is path to the Firefox binary and it can be a string
-        # or a FirefoxBinary object. If it's a string, it will be converted to
-        # a FirefoxBinary object.
-        # https://github.com/SeleniumHQ/selenium/blob/7cfd137085fcde932cd71af78642a15fd56fe1f1/py/selenium/webdriver/firefox/options.py#L54
+        # options.binary accepts a filesystem path (str) to the Firefox binary.
+        # FirefoxBinary was removed in Selenium 4.40.0; a plain string path is
+        # the correct way to configure the binary in modern Selenium.
         self.options.binary = self.tbb_fx_binary_path
         self.options.add_argument('--class')
         self.options.add_argument('"Tor Browser"')
@@ -309,7 +308,12 @@ class TorBrowserDriver(FirefoxDriver):
         prepend_to_env_var("PATH", self.tbb_browser_dir)
 
     def get_tb_binary(self, logfile=None):
-        """Return FirefoxBinary pointing to the TBB's firefox binary."""
+        """Return a TBBinary instance pointing to the Tor Browser's Firefox binary.
+
+        Note: this method is not called during normal driver initialisation.
+        It is provided as a convenience for callers that need to manage the
+        browser process directly (e.g. to forcefully kill a stuck browser).
+        """
         tbb_logfile = open(logfile, 'a+') if logfile else None
         return TBBinary(firefox_path=self.tbb_fx_binary_path,
                         log_file=tbb_logfile)
