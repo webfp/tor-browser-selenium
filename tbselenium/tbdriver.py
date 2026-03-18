@@ -79,22 +79,20 @@ class TorBrowserDriver(FirefoxDriver):
         if use_custom_profile:
             print(f'Using custom profile: {self.tbb_profile_path}')
             tbb_service = Service(
-                executable_path=executable_path,
-                log_path=tbb_logfile_path,  # TODO: deprecated, use log_output
+                executable=executable_path,
+                log_output=tbb_logfile_path,
                 service_args=["--marionette-port", "2828"],
                 port=geckodriver_port
                 )
         else:
             tbb_service = Service(
-                executable_path=executable_path,
-                log_path=tbb_logfile_path,
+                executable=executable_path,
+                log_output=tbb_logfile_path,
                 port=geckodriver_port
                 )
-        # options.binary is path to the Firefox binary and it can be a string
-        # or a FirefoxBinary object. If it's a string, it will be converted to
-        # a FirefoxBinary object.
-        # https://github.com/SeleniumHQ/selenium/blob/7cfd137085fcde932cd71af78642a15fd56fe1f1/py/selenium/webdriver/firefox/options.py#L54
-        self.options.binary = self.tbb_fx_binary_path
+        # Use binary_location (Selenium 4 API) to point to the TBB Firefox
+        # binary. FirefoxBinary and options.binary were removed in Selenium 4.
+        self.options.binary_location = self.tbb_fx_binary_path
         self.options.add_argument('--class')
         self.options.add_argument('"Tor Browser"')
         if headless:
@@ -309,7 +307,7 @@ class TorBrowserDriver(FirefoxDriver):
         prepend_to_env_var("PATH", self.tbb_browser_dir)
 
     def get_tb_binary(self, logfile=None):
-        """Return FirefoxBinary pointing to the TBB's firefox binary."""
+        """Return a TBBinary instance pointing to the TBB's firefox binary."""
         tbb_logfile = open(logfile, 'a+') if logfile else None
         return TBBinary(firefox_path=self.tbb_fx_binary_path,
                         log_file=tbb_logfile)
