@@ -28,13 +28,9 @@ class TorBrowserTest(unittest.TestCase):
 
     def test_correct_firefox_binary(self):
         """Make sure we use the Firefox binary from the TBB directory."""
-        try:
-            # driver.binary was removed in selenium-4.10.0
-            # https://github.com/SeleniumHQ/selenium/pull/12030/files#diff-89ba579445647535b74423c7bf4b8be79ef1ce33847a2768e623c3083a33545dL127
-            tbbinary = self.driver.options.binary
-        except AttributeError:
-            tbbinary = self.driver.binary
-        self.assertTrue(tbbinary.which('firefox').startswith(TBB_PATH))
+        # binary_location is the Selenium 4 API (a plain string path)
+        tbbinary_path = self.driver.options.binary_location
+        self.assertTrue(tbbinary_path.startswith(TBB_PATH))
 
     # TODO: log output is always empty
     @pytest.mark.xfail
@@ -54,13 +50,8 @@ class TorBrowserTest(unittest.TestCase):
         driver = self.driver
         geckodriver_pid = driver.service.process.pid
         process = psutil.Process(geckodriver_pid)
-        try:
-            # driver.binary was removed in selenium-4.10.0
-            # https://github.com/SeleniumHQ/selenium/pull/12030/files#diff-89ba579445647535b74423c7bf4b8be79ef1ce33847a2768e623c3083a33545dL127
-            tbbinary = self.driver.options.binary
-        except AttributeError:
-            tbbinary = self.driver.binary
-        tbbinary_path = tbbinary.which('firefox') + FF_BINARY_SUFFIX
+        # binary_location is the Selenium 4 API (a plain string path)
+        tbbinary_path = self.driver.options.binary_location + FF_BINARY_SUFFIX
         for child in process.children():
             if tbbinary_path == child.exe():
                 tb_pid = child.pid
