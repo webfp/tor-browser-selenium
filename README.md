@@ -132,7 +132,7 @@ Solutions to potential issues:
 ## 📚 Reference
 Please use the following reference if you use `tor-browser-selenium` in your academic publications.
 
-```
+```bibtex
 @misc{tor-browser-selenium,
   author = {Gunes Acar and Marc Juarez and individual contributors},
   title = {tor-browser-selenium - Tor Browser automation with Selenium},
